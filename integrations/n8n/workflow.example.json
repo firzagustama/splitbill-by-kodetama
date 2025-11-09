@@ -1,0 +1,67 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "functionCode": "const axios = require('axios');\n\nconst webhookUrl = process.env.N8N_WEBHOOK_URL;\n\nasync function processInvoiceImage(imageData) {\n  try {\n    const response = await axios.post(webhookUrl, { image: imageData });\n    return response.data;\n  } catch (error) {\n    throw new Error('Error processing invoice image: ' + error.message);\n  }\n}\n\nreturn processInvoiceImage($input.item.json.imageData);"
+      },
+      "name": "Process Invoice Image",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        250,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "webhookId": "invoiceWebhook",
+        "httpMethod": "POST",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        100,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "functionCode": "return [{ json: { success: true, message: 'Invoice processed successfully!' } }];"
+      },
+      "name": "Return Success Message",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [
+        400,
+        300
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Process Invoice Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process Invoice Image": {
+      "main": [
+        [
+          {
+            "node": "Return Success Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
